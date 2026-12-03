@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>進階版</title>
+</head>
+
+<body>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    #game {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #F06060;
+    }
+
+    #box-all {
+      width: 500px;
+      height: 500px;
+      background-color: #ddd;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    /* 這一個一定會有變化 */
+    .box {
+      border: #ddd 5px solid;
+      /* 有變化 */
+      background: green;
+      /* 有變化 */
+      width: 50%;
+      /* 有變化 */
+      height: 50%;
+      border-radius: 10px;
+    }
+
+    /* 這一個一定會有變化 */
+    .answer {
+      /* 有變化 */
+      opacity: 0.7;
+    }
+
+    .hide {
+      display: none !important;
+    }
+
+    .demo {
+      font-size: 32px;
+    }
+  </style>
+  </head>
+
+  <body>
+    <section id="home">
+      <h1>封面</h1>
+      <button type="button" class="start">開始</button>
+      <button type="button" class="go">繼續</button>
+    </section>
+
+    <section id="game">
+      <button type="button" class="pause">暫停</button>
+      <div class="demo"></div>
+      <div id="box-all">
+        <!-- <div class="box"></div>
+        <div class="box answer"></div>
+        <div class="box"></div>
+        <div class="box"></div> -->
+      </div>
+    </section>
+
+    <script>
+      // ===============封面區======================
+      const home = document.querySelector('#home');
+      const game = document.querySelector('#game');
+      const start = document.querySelector('.start');
+      const demo = document.querySelector('.demo');
+      const pause = document.querySelector('.pause');
+      const go = document.querySelector('.go');
+
+      const maxPlayTime = 5;
+      let playTime = maxPlayTime;
+      let myIntevel;
+
+      game.classList.add('hide')
+
+      start.addEventListener('click', function () {
+        home.classList.add('hide');
+        game.classList.remove('hide');
+
+        // 要先放時間
+        demo.textContent = playTime;
+        // 開始計時事件
+        myIntevel = setInterval(showTime, 1000);
+      })
+
+      pause.addEventListener('click', function () {
+        home.classList.remove('hide');
+        game.classList.add('hide');
+
+        clearInterval(myIntevel);
+      });
+
+      go.addEventListener('click', function () {
+        home.classList.add('hide');
+        game.classList.remove('hide');
+        myIntevel = setInterval(showTime, 1000);
+      })
+
+      function showTime() {
+        playTime--;
+        demo.textContent = playTime;
+        console.log(playTime);
+
+        if (playTime < 0) {
+          alert('時間到');
+          // 換到鋒面
+          home.classList.remove('hide');
+          game.classList.add('hide');
+
+          playTime = maxPlayTime;
+          // 停止計時
+          clearInterval(myIntevel);
+
+        }
+
+      }
+
+
+      // ===============遊戲區======================
+      // 1.找出程式產生的小box要放在哪裡
+      const boxAll = document.querySelector('#box-all');
+
+
+
+      let level = 2;
+      let score = 0;
+      // 一關過關的次數
+      let levelPlayCount = 0;
+
+      creatBoxes();
+
+      // 用來產生 box 
+      function creatBoxes() {
+        // 2.設一個變數來放藥產生的內容，最後再放到innerHTML上
+        let content = '';
+
+        let size = 100 / level; // %
+
+        // 3.要產生一個答案的box 0,1,2,3.....level*level-1
+        let randomIndex = Math.floor(Math.random() * level * level)
+
+        for (let i = 0; i < level * level; i++) {
+          if (i == randomIndex) {
+            // 產生答案盒
+            content += '<div class="box answer"></div>'
+          } else {
+            // 產生一般答案盒
+            content += '<div class="box"></div>'
+          }
+        }
+        // console.log(content);
+        // 將所有盒子方到網頁上
+        boxAll.innerHTML = content;
+
+        // 把所有盒子的顏色與大小都改變
+        const boxTotal = document.querySelectorAll('.box');
+
+        // 事先先拿到這一關的顏色
+        const newColor = getColor();
+
+        boxTotal.forEach((box) => {
+          // 將顏色給每一個盒子
+          box.style.backgroundColor = newColor;
+          // 將大小給每一個盒子
+          box.style.width = `${size}%`;
+          box.style.height = `${size}%`;
+        })
+
+        // 接下來就是判斷是否按到答案盒
+        bindAnswerEvent();
+      }
+
+      // 判斷是否按到答案盒
+      function bindAnswerEvent() {
+        // 只要點到答案盒才有反應
+        const answerBox = document.querySelector('.answer');
+        // 下一關要增加難度，改變答案盒的opacity
+        const opacity = 0.7 + (level - 2) * 0.01;
+        answerBox.style.opacity = opacity;
+
+        answerBox.addEventListener('click', function () {
+          levelPlayCount++;
+          score += level;
+          console.log(score);
+
+          // 過關次數>=level 才換下一關
+          if (levelPlayCount >= level) {
+            // alert('答對了!可以進入下一關');
+            level++;
+            // if (level > 20) {
+            //   alert('過關了');
+            //   level = 2;
+            // }
+
+            // 記住新的一關開始要歸零
+            levelPlayCount = 0;
+          }
+          // 重新產生下一關
+          creatBoxes();
+        })
+      }
+
+      // 回傳產生的顏色
+      function getColor() {
+        // 產生 0~255(包含) 的整數
+        const r = Math.floor(Math.random() * 256);
+        const g = Math.floor(Math.random() * 256);
+        const b = Math.floor(Math.random() * 256);
+        const newcolor = `rgb(${r},${g},${b})`;
+
+        return newcolor;
+      }
+    </script>
+  </body>
+
+</html>
